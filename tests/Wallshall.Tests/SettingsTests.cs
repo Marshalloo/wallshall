@@ -34,6 +34,7 @@ static class SettingsTests
             IntervalMinutes = 0,
             General = false, Anime = false, People = false,
             Sfw = false, Sketchy = false, Nsfw = false,
+            TopRange = "invalid",
             RatioMode = "чепуха",
             Ratios = "landscape,16x9,,16X9",
             CacheDir = "  ",
@@ -43,6 +44,7 @@ static class SettingsTests
         Check.That(broken.IntervalMinutes == AppSettings.MinInterval, "нулевой интервал поднят до минимума");
         Check.That(broken.General, "без категорий включается General");
         Check.That(broken.Sfw, "без типа контента включается SFW");
+        Check.Equal(broken.TopRange, "1M", "некорректный период топа сброшен");
         Check.Equal(broken.Mode, RatioSelection.ModeCustom, "неизвестный режим отброшен");
         Check.Equal(broken.Ratios, "16x9", "список почищен от ключевых слов и дублей");
         Check.That(!Cache.SamePath(broken.CacheDir, broken.FavoritesDir), "папки кэша и избранного разведены");
@@ -53,5 +55,13 @@ static class SettingsTests
         var shared = new AppSettings { CacheDir = @"C:\wallshall", FavoritesDir = @"C:\wallshall\" }.Normalized();
         Check.That(!Cache.SamePath(shared.CacheDir, shared.FavoritesDir),
                    "одинаковые папки разведены, иначе очистка кэша стёрла бы избранное");
+
+        var sharedDefaultFav = new AppSettings
+        {
+            CacheDir = AppSettings.DefaultFavoritesDir,
+            FavoritesDir = AppSettings.DefaultFavoritesDir
+        }.Normalized();
+        Check.That(!Cache.SamePath(sharedDefaultFav.CacheDir, sharedDefaultFav.FavoritesDir),
+                   "совпадение с DefaultFavoritesDir тоже разводится");
     }
 }

@@ -6,11 +6,15 @@ on:
     tags: ['v*']
     paths-ignore:
       - 'README.md'
+      - 'docs/**'
+  pull_request:
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
   workflow_dispatch:
 
 jobs:
   test:
-    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
 
     steps:
@@ -24,6 +28,7 @@ jobs:
         run: dotnet run --project tests/Wallshall.Tests/Wallshall.Tests.csproj -c Release
 
   release:
+    needs: test
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:

@@ -59,6 +59,8 @@ class AppSettings
         RatioSelection.ModePortrait, RatioSelection.ModeCustom,
     };
 
+    static readonly string[] TopRanges = { "1d", "3d", "1w", "1M", "3M", "6M", "1y" };
+
     public int IntervalMinutes { get; set; } = 15;
     public bool PerMonitor { get; set; } = false;
     public bool FavoritesOnly { get; set; } = false;
@@ -109,6 +111,7 @@ class AppSettings
         if (!AnyCategory) General = true;
         if (!AnyPurity) Sfw = true;
 
+        if (!TopRanges.Contains(TopRange)) TopRange = "1M";
         if (RatioMode != null && !Modes.Contains(RatioMode)) RatioMode = null;
         Ratios = string.Join(",", RatioSelection.Parse(Ratios).Where(r => !RatioSelection.IsKeyword(r)));
 
@@ -116,8 +119,12 @@ class AppSettings
         FavoritesDir = Folder(FavoritesDir, DefaultFavoritesDir);
 
         // Общая папка означала бы, что очистка кэша стирает избранное
-        if (Cache.SamePath(CacheDir, FavoritesDir)) FavoritesDir = DefaultFavoritesDir;
-        if (Cache.SamePath(CacheDir, FavoritesDir)) CacheDir = DefaultCacheDir;
+        if (Cache.SamePath(CacheDir, FavoritesDir))
+        {
+            FavoritesDir = Cache.SamePath(CacheDir, DefaultFavoritesDir)
+                ? Path.Combine(AppDir, "favorites-alt")
+                : DefaultFavoritesDir;
+        }
 
         return this;
     }

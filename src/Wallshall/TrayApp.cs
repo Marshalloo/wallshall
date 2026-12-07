@@ -8,11 +8,11 @@ class TrayApp : ApplicationContext
     const int MaxThumbs = 16;
     const int MaxLabel = 22;
 
-    const char GlyphFavorite = '';
-    const char GlyphFavoriteOn = '';
-    const char GlyphSite = '';
-    const char GlyphFolder = '';
-    const char GlyphPicture = '';
+    const char GlyphFavorite = '\uE734';
+    const char GlyphFavoriteOn = '\uE735';
+    const char GlyphSite = '\uE71B';
+    const char GlyphFolder = '\uE838';
+    const char GlyphPicture = '\uE91B';
 
     readonly WallhavenApi api = new();
     readonly NotifyIcon tray;
@@ -50,15 +50,15 @@ class TrayApp : ApplicationContext
         foreach (var item in new[] { favoriteItem, siteItem, revealItem }) Style(item);
 
         menu = new DarkMenu();
-        menu.AddItem("Сменить обои", '', async (_, _) => await ChangeAsync());
+        menu.AddItem("Сменить обои", '\uE72C', async (_, _) => await ChangeAsync());
         menu.AddSeparator();
         menu.AddSeparator();
-        favoritesOnlyItem = menu.AddItem("Только избранное", '', async (_, _) => await ToggleFavoritesOnlyAsync());
-        menu.AddItem("Открыть избранное", '', (_, _) => Shell.Open(FavoritesDir));
-        menu.AddItem("Настройки…", '', async (_, _) => await ShowSettingsAsync());
-        menu.AddItem("Очистить кэш", '', async (_, _) => await CleanAsync());
+        favoritesOnlyItem = menu.AddItem("Только избранное", '\uE728', async (_, _) => await ToggleFavoritesOnlyAsync());
+        menu.AddItem("Открыть избранное", '\uE8B7', (_, _) => Shell.Open(FavoritesDir));
+        menu.AddItem("Настройки…", '\uE713', async (_, _) => await ShowSettingsAsync());
+        menu.AddItem("Очистить кэш", '\uE74D', async (_, _) => await CleanAsync());
         menu.AddSeparator();
-        menu.AddItem("Выход", '', (_, _) => Exit());
+        menu.AddItem("Выход", '\uE7E8', (_, _) => Exit());
         menu.Opening += (_, _) => RefreshMenu();
 
         tray = new NotifyIcon
@@ -313,7 +313,7 @@ class TrayApp : ApplicationContext
         foreach (var key in thumbs.Keys.Where(k => !keep.Contains(k)).ToList())
         {
             if (thumbs.Count <= MaxThumbs) break;
-            thumbs.Remove(key);
+            if (thumbs.Remove(key, out var image)) image.Dispose();
         }
     }
 
@@ -326,8 +326,6 @@ class TrayApp : ApplicationContext
         if (Favorites.Contains(FavoritesDir, file))
         {
             bool removed = Favorites.Remove(FavoritesDir, file);
-            state.Current = state.Current.Where(File.Exists).ToList();
-            state.Save();
             SetStatus(removed ? "Убрано из избранного" : "Не удалось убрать");
             return;
         }
@@ -464,6 +462,8 @@ class TrayApp : ApplicationContext
         settingsForm?.Close();
         timer.Stop();
         busy.Dispose();
+        foreach (var image in thumbs.Values) image.Dispose();
+        thumbs.Clear();
         tray.Visible = false;
         tray.Dispose();
         api.Dispose();

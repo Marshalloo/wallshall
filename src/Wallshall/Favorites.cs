@@ -45,7 +45,7 @@ static class Favorites
         {
             // Круг пройден. Показанную последней отодвигаем в конец очереди,
             // иначе новый круг может начаться с той же картинки, что висит сейчас.
-            var last = shown.Count > 0 ? shown[^1] : "";
+            var last = shown.Count > 0 ? Path.GetFileName(shown[^1]) : "";
             shown.Clear();
 
             var rest = all.Where(f => !picked.Contains(f, StringComparer.OrdinalIgnoreCase))
